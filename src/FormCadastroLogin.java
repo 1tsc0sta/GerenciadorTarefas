@@ -5,7 +5,6 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.ArrayList;
 
 public class FormCadastroLogin extends JFrame{
     private JPanel Principal;
@@ -15,6 +14,7 @@ public class FormCadastroLogin extends JFrame{
     private JButton cadastrarButton;
     private JButton listarButton;
     private JTable table1;
+    private JButton usuarioButton;
 
     LoginDao loginDao;
 
@@ -29,11 +29,13 @@ public class FormCadastroLogin extends JFrame{
         table1.setModel(model);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setTitle("Cadastro de Usuário");
-        setSize(400, 400);
+        setSize(600, 600);
         setLocationRelativeTo(null);
         setVisible(true);
 
+        habilitarCampos(false);
 
+        cadastrarButton.setEnabled(false);
 
         loginDao = new LoginDao();
 
@@ -65,40 +67,90 @@ public class FormCadastroLogin extends JFrame{
         cadastrarButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                Login login = new Login();
+
                 String nome = TF_Nome.getText();
                 String email = TF_Email.getText();
                 String senha = TF_Senha.getText();
 
+                try{
+                    login.setNome(nome);
+                }catch (IllegalArgumentException ex) {
+                    JOptionPane.showMessageDialog(null, ex.getMessage(),
+                            "Erro de Validação", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                try {
+                    login.setEmail(email);
+                } catch (IllegalArgumentException ex) {
+                    JOptionPane.showMessageDialog(null, ex.getMessage(), "Erro de Validação", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                try{
+                    login.setSenha(senha);
+                }catch (IllegalArgumentException ex) {
+                    JOptionPane.showMessageDialog(null, ex.getMessage(), "Erro de Validação", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
                 String dataCadastro = "2025-08-14" ;
                 String dataAtualizacao= "";
+                login.setDataCadastro(dataCadastro);
 
-                Login login = new Login(nome, email, senha, dataCadastro, dataAtualizacao);
                 if(loginDao.inserirLogin(login)){
                     JOptionPane.showMessageDialog(null,
                             "Usuário cadastrado com sucesso.");
+                    listarUsuarios();
+                    limparCampos();
                 }else{
                     JOptionPane.showMessageDialog(null,
                             "Erro ao cadastrar o usuário.");
                 }
+                usuarioButton.setEnabled(true);
+                listarButton.setEnabled(true);
+                cadastrarButton.setEnabled(false);
+                habilitarCampos(false);
             }
+
         });
         listarButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                //System.out.println(loginDao.getLista());
-
-                model.setRowCount(0);
-                for(Login l : loginDao.getLista()){
-                    Object[] linha = {
-                            l.getId(),
-                            l.getNome(),
-                            l.getEmail(),
-                            l.getDataCadastro(),
-                            l.getDataAtualizacao()
-                    };
-                    model.addRow(linha);
-                }
+                listarUsuarios();
             }
         });
+        usuarioButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                habilitarCampos(true);
+                cadastrarButton.setEnabled(true);
+                usuarioButton.setEnabled(false);
+                listarButton.setEnabled(false);
+            }
+        });
+    }
+    public void limparCampos(){
+        TF_Nome.setText("");
+        TF_Email.setText("");
+        TF_Senha.setText("");
+    }
+    public void habilitarCampos(boolean status){
+        TF_Senha.setEnabled(status);
+        TF_Email.setEnabled(status);
+        TF_Nome.setEnabled(status);
+    }
+    public void listarUsuarios(){
+        model.setRowCount(0);
+        for(Login l : loginDao.getLista()){
+            Object[] linha = {
+                    l.getId(),
+                    l.getNome(),
+                    l.getEmail(),
+                    l.getDataCadastro(),
+                    l.getDataAtualizacao()
+            };
+            model.addRow(linha);
+        }
     }
 }

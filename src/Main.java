@@ -9,15 +9,16 @@ import java.util.Scanner;
 public class Main {
 
     static LoginDao loginDao = new LoginDao();
+    static int idUsuario = 0;
 
     public static void main(String[] args) {
         FormCadastroLogin formCadastroLogin = new FormCadastroLogin();
         formCadastroLogin.setVisible(true);
 
-        /*FormCadastroTarefa formCadastroTarefa = new FormCadastroTarefa();
+      /*FormCadastroTarefa formCadastroTarefa = new FormCadastroTarefa();
         formCadastroTarefa.setVisible(true);*/
 
-       /* Scanner scan = new Scanner(System.in);
+    /*    Scanner scan = new Scanner(System.in);
         loginDao.inserirLogin(new Login("Rafael", "rafael@teste.com", "senha123", "2025-07-01",""));
         loginDao.inserirLogin(new Login("Rafael Silva", "rafael.silva@gmail.com", "Raf@12345", "2025-07-01", ""));
         loginDao.inserirLogin(new Login("Camila Pereira", "camila.pereira@hotmail.com", "Camila!2025", "2025-07-02", ""));
@@ -40,6 +41,7 @@ public class Main {
         loginDao.inserirLogin(new Login("Caio Souza", "caio.souza@hotmail.com", "Caio#159", "2025-07-19", ""));
         loginDao.inserirLogin(new Login("Sofia Barbosa", "sofia.barbosa@yahoo.com", "Sofia!357", "2025-07-20", ""));
 
+
         int opcao;
         do {
             System.out.println("-----------------------");
@@ -51,44 +53,87 @@ public class Main {
             opcao = scan.nextInt();
             scan.nextLine();
 
-            switch (opcao){
-                case 1:
+            switch (opcao) {
+                case 1:{
                     Login login = new Login();
+                    idUsuario++;
 
                     System.out.println("Cadastro de Usuário");
-                    System.out.println("Informe o nome do usuário: ");
-                    login.setNome(scan.nextLine());
+                    try {
+                        System.out.print("Informe o nome do usuário: ");
+                        String nome = scan.nextLine();
+                        while (nome.isBlank()) {
+                            System.out.println("O nome não pode ser vazio. Digite novamente: ");
+                            nome = scan.nextLine();
+                        }
+                        login.setNome(nome);
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Erro no cadastro: " + e.getMessage());
+                    }
 
-                    System.out.println("Informe o e-mail");
-                    login.setEmail(scan.nextLine());
-
-                    System.out.println("Informe a senha");
-                    login.setSenha(scan.nextLine());
-
-                    System.out.println("Informe [false] para inativo e [true] para ativo");
-                    login.setAtivo(scan.nextBoolean());
+                    try {
+                        System.out.println("Informe o e-mail");
+                        login.setEmail(scan.nextLine());
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Erro: " + e.getMessage());
+                    }
+                    try {
+                        System.out.println("Informe a senha");
+                        login.setSenha(scan.nextLine());
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Erro: " + e.getMessage());
+                    }
+                    try {
+                        System.out.println("Informe [false] para inativo e [true] para ativo");
+                        login.setAtivo(scan.nextBoolean());
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Erro: " + e.getMessage());
+                    }
 
                     login.setDataCadastro("2025-10-10");
-                    loginDao.inserirLogin(login);
 
-                    break;
-                case 2:
-                    System.out.println("Lista de Usuários");
+                    login.setId(idUsuario);
 
-                    for (Login l : loginDao.getLista()){
-                        System.out.println("---------------------------------------");
-                        System.out.println("Nome: " + l.getNome());
-                        System.out.println("E-mail: " + l.getEmail());
-                        System.out.println("Senha: " + l.getSenha());
-                        System.out.println("Ativo: " + l.isAtivo());
-                        System.out.println("Data Cadastro: " + l.getDataCadastro());
-                        System.out.println("Data da última atualização: " + l.getDataAtualizacao());
+                    if (loginDao.inserirLogin(login)) {
+                        System.out.println("Usuário cadastrado com Sucesso!!!");
+                    } else {
+                        System.out.println("Erro ao cadastrar o usuário!!!");
                     }
+
                     break;
+                }
+
+                case 2: {
+                    int quantidadeUsuarios = loginDao.getLista().size();
+
+                    if(!loginDao.getLista().isEmpty()){//verifica se a lista não está vazia
+                        //if(quantidadeUsuarios > 0){
+                        System.out.println("Lista de Usuários");
+                        for (Login l : loginDao.getLista()) {
+                            System.out.println("---------------------------------------");
+                            System.out.println("Nome: " + l.getNome());
+                            System.out.println("E-mail: " + l.getEmail());
+                            System.out.println("Senha: " + l.getSenha());
+                            System.out.println("Ativo: " + l.isAtivo());
+                            System.out.println("Data Cadastro: " + l.getDataCadastro());
+                            System.out.println("Data da última atualização: " + l.getDataAtualizacao());
+                        }
+                        System.out.println("-------------------------------");
+                        System.out.println("Há " + quantidadeUsuarios + " usuário(s) cadastrado(s) no sistema.");
+                    }else {
+                        System.out.println("-------------------------------");
+                        System.out.println("Não há usuário cadastrado no sistema!!!");
+                    }
+
+                    break;
+                }
                 case 3:
                     System.out.println("Buscar por ID:");
+                    System.out.print("Informe o código do usuário:");
+                    Login buscaLogin = loginDao.buscarPorId(scan.nextInt());
+                    System.out.println(buscaLogin);
                     break;
-                    
+
                 case 0:
                     System.out.println("Saindo Sistema!!!");
                     break;
@@ -98,6 +143,6 @@ public class Main {
             }
         }while (opcao != 0);
 
-        */
+     */
     }
 }
